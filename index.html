@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Smart Stock Notebook (Confirm Scan)</title>
+    <title>Stock Notebook (Smart Unit Edition)</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
@@ -29,7 +29,6 @@
         .btn { padding: 12px; border: none; border-radius: 12px; font-family: 'Prompt'; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-secondary { background: #E2E8F0; color: var(--text-main); }
-        .btn-line { background: #06C755; color: white; }
         .btn-camera { background: #F59E0B; color: white; font-size: 1.4rem; padding: 0 15px; }
         
         #reader-container { display: none; margin-bottom: 16px; border-radius: 16px; overflow: hidden; border: 2px solid var(--primary); background: #000; }
@@ -38,45 +37,45 @@
         .item-list { display: flex; flex-direction: column; gap: 12px; }
         .item-card { padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: #FFF; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-        .item-info h4 { margin: 0; font-size: 0.95rem; color: #1E293B; }
-        
-        .unit-badge { display: inline-flex; align-items: center; background-color: var(--accent-unit); border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 8px; margin-top: 4px; }
-        .inline-unit { border: none; background: transparent; font-family: 'Prompt'; font-size: 0.85rem; font-weight: 700; color: #451A03; width: 60px; outline: none; }
-
+        .item-info h4 { margin: 0; font-size: 0.95rem; color: #1E293B; line-height: 1.3; }
         .btn-delete-item { background: #FEE2E2; color: #EF4444; width: 32px; height: 32px; border-radius: 8px; border:none; cursor:pointer; }
 
-        /* ล็อตจำนวน */
-        .lot-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-        .lot-input-qty { width: 70px; padding: 10px 5px; border: 1.5px solid var(--border); border-radius: 8px; font-weight: 600; text-align: center; font-family: 'Prompt'; }
-        .lot-input-date { flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Prompt'; font-size: 0.9rem; }
-        .btn-add-lot { width: 100%; padding: 8px; background: #F1F5F9; border: 1px dashed var(--border); border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--primary); }
+        /* แถวการกรอกข้อมูล (จำนวน + หน่วย + วันที่) */
+        .lot-row { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; border-bottom: 1px solid #F1F5F9; padding-bottom: 8px; }
+        .lot-row:last-child { border-bottom: none; }
+        
+        .input-qty { width: 65px; padding: 10px 5px; border: 1.5px solid var(--border); border-radius: 8px; font-weight: 700; text-align: center; font-family: 'Prompt'; background: #F8FAFC; }
+        .input-unit { width: 85px; padding: 10px 5px; border: 1.5px solid #FDE68A; border-radius: 8px; font-weight: 600; text-align: center; font-family: 'Prompt'; background: var(--accent-unit); color: #92400E; }
+        .input-date { flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Prompt'; font-size: 0.85rem; background: #F8FAFC; }
 
-        /* 🟢 สไตล์กล่องยืนยันการสแกน (Modal) */
+        /* Modal แจ้งเตือน */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
-        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; text-align: center; }
-        .modal-content h3 { margin-top: 0; color: var(--primary); }
-        .modal-info { background: #F8FAFC; padding: 15px; border-radius: 12px; margin: 15px 0; text-align: left; border: 1px solid var(--border); }
-        .modal-info p { margin: 5px 0; font-size: 0.9rem; }
-        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; text-align: center; border: 4px solid var(--primary); }
+        .modal-info { background: #F8FAFC; padding: 15px; border-radius: 12px; margin: 15px 0; text-align: left; }
+        .modal-btns { display: flex; gap: 10px; }
         .modal-btns button { flex: 1; padding: 14px; font-size: 1rem; border-radius: 12px; border: none; font-family: 'Prompt'; font-weight: 600; cursor: pointer; }
 
         .bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 12px 16px; box-shadow: 0 -4px 15px rgba(0,0,0,0.08); display: flex; justify-content: center; z-index: 100; box-sizing: border-box; }
         .bottom-bar-inner { display: flex; gap: 8px; width: 100%; max-width: 448px; }
-        .bottom-bar .btn { flex: 1; font-size: 0.85rem; flex-direction: column; padding: 10px 5px; }
+        .bottom-bar .btn { flex: 1; font-size: 0.85rem; flex-direction: column; }
 
+        /* พื้นที่รายงาน PDF */
         #captureArea { position: absolute; top: -9999px; width: 600px; background: white; padding: 20px; font-family: 'Prompt'; color: black; }
-        #captureArea table { width: 100%; border-collapse: collapse; }
-        #captureArea th, #captureArea td { border: 1px solid #000; padding: 8px; font-size: 15px; }
+        #captureArea table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        #captureArea th, #captureArea td { border: 1px solid #000; padding: 8px; font-size: 14px; text-align: center; vertical-align: middle; word-wrap: break-word; }
+        #captureArea th { background-color: #F2F2F2; font-weight: bold; }
 
         @media print {
+            @page { size: portrait; margin: 1cm; }
             .container, .bottom-bar { display: none !important; }
-            #captureArea { position: static !important; display: block !important; width: 100% !important; }
+            #captureArea { position: static !important; width: 100% !important; padding: 0 !important; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
+    <!-- แถบระบบเปิดงานเก่า -->
     <div class="card" style="background-color: #EFF6FF; border-color: #BFDBFE;">
         <div class="section-title">📂 เปิดงานเก่า</div>
         <div class="flex-row" style="margin-bottom: 0;">
@@ -86,13 +85,15 @@
         </div>
     </div>
     
+    <!-- พื้นที่ตรวจนับสต็อก -->
     <div class="card">
         <div class="section-title">📝 งานเช็คสต็อก</div>
-        <input type="text" id="topicName" class="form-control" placeholder="ตั้งชื่อหัวข้อ..." style="font-weight: 600;">
+        <input type="text" id="topicName" class="form-control" placeholder="ชื่อหัวข้อ/บริษัท..." style="font-weight: 600;">
         
         <div class="flex-row">
-            <input type="text" id="searchInput" class="form-control" style="margin:0;" placeholder="สแกน หรือ พิมพ์ชื่อ..." onkeypress="handleEnter(event)" list="productSuggestions" oninput="updateSuggestions()">
+            <input type="text" id="searchInput" class="form-control" style="margin:0;" placeholder="สแกนหรือพิมพ์ชื่อ..." onkeypress="handleEnter(event)" list="productSuggestions" oninput="updateSuggestions()">
             <datalist id="productSuggestions"></datalist>
+            
             <button class="btn btn-camera" onclick="toggleScanner()" id="btnScanner">📷</button>
             <button class="btn btn-primary" onclick="searchAndAddManual()">เพิ่ม</button>
         </div>
@@ -102,27 +103,39 @@
     </div>
 </div>
 
-<!-- 🟢 กล่องยืนยันการสแกน (Confirm Modal) -->
+<!-- 🟢 รายการหน่วยนับมาตรฐาน (แก้ไขเพิ่มลดที่นี่ได้) -->
+<datalist id="unitOptions">
+    <option value="ชิ้น">
+    <option value="ลัง">
+    <option value="แพ็ค">
+    <option value="กล่อง">
+    <option value="ขวด">
+    <option value="ถุง">
+    <option value="กระป๋อง">
+    <option value="โหล">
+    <option value="กิโลกรัม">
+    <option value="แผง">
+</datalist>
+
+<!-- Modal ยืนยันข้อมูล -->
 <div id="confirmModal" class="modal-overlay">
     <div class="modal-content">
-        <h3 id="modalTitle">🔍 ยืนยันสินค้า</h3>
-        <div class="modal-info" id="modalInfo">
-            <!-- ข้อมูลสินค้าจะโผล่ที่นี่ -->
-        </div>
+        <h3 id="modalTitle">🔍 ยืนยันข้อมูล</h3>
+        <div class="modal-info" id="modalInfo"></div>
         <div class="modal-btns">
-            <button onclick="cancelScan()" style="background: #E2E8F0; color: #334155;">ยกเลิก</button>
-            <button id="btnConfirmAdd" onclick="confirmAndAdd()" style="background: #2563EB; color: white;">ตกลง (เพิ่มรายการ)</button>
+            <button onclick="cancelScan()" style="background: #E2E8F0;">ยกเลิก</button>
+            <button id="btnConfirmAdd" onclick="confirmAndAdd()" style="background: #2563EB; color: white;">ตกลง</button>
         </div>
     </div>
 </div>
 
 <div id="captureArea"></div>
 
+<!-- ปุ่มเมนูหลักด้านล่าง -->
 <div class="bottom-bar">
     <div class="bottom-bar-inner">
         <button class="btn" onclick="saveNotebook()" style="background: #0F172A; color: white;"><span>💾</span><span>บันทึก</span></button>
-        <button class="btn btn-line" onclick="shareToLine()"><span>📸</span><span>แชร์รูป LINE</span></button>
-        <button class="btn btn-primary" onclick="generatePDF()" style="background: #10B981;"><span>🖨️</span><span>พิมพ์ PDF</span></button>
+        <button class="btn" onclick="generatePDF()" style="background: #10B981; color: white;"><span>📄</span><span>ส่งไฟล์ PDF</span></button>
     </div>
 </div>
 
@@ -130,7 +143,8 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4X0f-S8kLGaMyUMGCMca32GV51s4pKYdJxlB3pnz6_0MA26U1ucZ_zVHv_GoA0ie3zVex3IUS39az/pub?gid=898861249&single=true&output=csv"; 
     let masterData = [];
     let html5QrcodeScanner = null; 
-    let pendingItem = null; // ตัวแปรเก็บข้อมูลสินค้าที่รอการยืนยัน
+    let pendingItem = null; 
+    let isDuplicateMode = false;
 
     window.onload = async () => { updateSavedFilesDropdown(); await syncDataFast(); };
 
@@ -172,47 +186,59 @@
         if (html5QrcodeScanner) { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }
     }
 
-    // 🟢 ฟังก์ชันเมื่อสแกนติด
     function onScanSuccess(t) { 
         if(navigator.vibrate) navigator.vibrate(100);
-        
-        // 1. หยุดกล้องทันทีเพื่อไม่ให้สแกนรัว
-        if (html5QrcodeScanner) {
-            html5QrcodeScanner.pause(true); 
-        }
-        
-        // 2. ค้นหาและเตรียมข้อมูลเพื่อรอการยืนยัน
+        if (html5QrcodeScanner) html5QrcodeScanner.pause(true); 
         prepareConfirm(t.trim());
     }
 
     function prepareConfirm(val) {
+        const modal = document.getElementById('confirmModal');
+        const title = document.getElementById('modalTitle');
+        const info = document.getElementById('modalInfo');
+        const btn = document.getElementById('btnConfirmAdd');
+        const existingCard = document.querySelector(`.item-card[data-code="${val}"]`);
         let f = masterData.find(i => i.code === val) || masterData.find(i => i.name.toLowerCase().includes(val.toLowerCase()));
         
-        const modal = document.getElementById('confirmModal');
-        const info = document.getElementById('modalInfo');
-        
-        if(f) {
+        btn.style.display = "block";
+        if (existingCard) {
+            isDuplicateMode = true;
+            pendingItem = { code: val, isDuplicate: true };
+            title.innerHTML = "⚠️ รายการนี้มีอยู่แล้ว!";
+            title.style.color = "#DC2626";
+            info.innerHTML = `<p style="text-align:center;">ต้องการบวกเพิ่ม <b>+1</b> ในหน่วยเดิมเลยไหม?</p>`;
+            btn.innerHTML = "ตกลง (+1)";
+            btn.style.background = "#DC2626";
+        } else if (f) {
+            isDuplicateMode = false;
             pendingItem = { code: f.code, name: f.name, unit: f.unit };
-            info.innerHTML = `<p><b>ชื่อ:</b> ${f.name}</p><p><b>รหัส:</b> ${f.code}</p><p><b>หน่วย:</b> ${f.unit}</p>`;
-            document.getElementById('btnConfirmAdd').style.display = 'block';
+            title.innerHTML = "🔍 ยืนยันเพิ่มสินค้า";
+            title.style.color = "#2563EB";
+            info.innerHTML = `<p><b>ชื่อ:</b> ${f.name}</p><p><b>หน่วยหลัก:</b> ${f.unit}</p>`;
+            btn.innerHTML = "ตกลง (เพิ่ม)";
+            btn.style.background = "#2563EB";
         } else {
             pendingItem = null;
-            info.innerHTML = `<p style="color:red; text-align:center;">⚠️ ไม่พบข้อมูลรหัส: <b>${val}</b> ในระบบ</p>`;
-            document.getElementById('btnConfirmAdd').style.display = 'none';
+            title.innerHTML = "❌ ไม่พบข้อมูล";
+            info.innerHTML = `<p style="color:red; text-align:center;">ไม่พบรหัส <b>${val}</b> ในระบบ</p>`;
+            btn.style.display = "none";
         }
-        
         modal.style.display = 'flex';
     }
 
-    // 🟢 ปุ่มยกเลิก: ปิด Modal แล้วเปิดกล้องต่อ
     function cancelScan() {
         document.getElementById('confirmModal').style.display = 'none';
         if (html5QrcodeScanner) html5QrcodeScanner.resume();
     }
 
-    // 🟢 ปุ่มยืนยัน: เพิ่มรายการเข้าตะกร้า แล้วเปิดกล้องต่อ
     function confirmAndAdd() {
-        if(pendingItem) {
+        if(isDuplicateMode && pendingItem) {
+            const card = document.querySelector(`.item-card[data-code="${pendingItem.code}"]`);
+            const firstQtyInput = card.querySelector('.input-qty');
+            firstQtyInput.value = (parseInt(firstQtyInput.value) || 0) + 1;
+            card.style.background = "#ECFDF5";
+            setTimeout(() => card.style.background = "#FFF", 800);
+        } else if(pendingItem) {
             renderItem(pendingItem.code, pendingItem.name, pendingItem.unit, []);
         }
         document.getElementById('confirmModal').style.display = 'none';
@@ -222,43 +248,56 @@
     function handleEnter(e) { if (e.key === 'Enter') searchAndAddManual(); }
     function searchAndAddManual() {
         const val = document.getElementById('searchInput').value.trim();
-        if(!val) return;
-        let f = masterData.find(i => i.code === val) || masterData.find(i => i.name.toLowerCase().includes(val.toLowerCase()));
-        if(f) renderItem(f.code, f.name, f.unit, []);
-        else renderItem(val, "สินค้าพิมพ์เอง: " + val, "ชิ้น", []);
+        if(val) prepareConfirm(val);
         document.getElementById('searchInput').value = '';
     }
 
-    function renderItem(code, name, unit, lots) {
+    // 🟢 วาดการ์ดสินค้า โดยให้หน่วยนับเชื่อมกับ Datalist
+    function renderItem(code, name, defaultUnit, lots) {
         const list = document.getElementById('customList');
         const card = document.createElement('div');
         card.className = 'item-card';
         card.dataset.code = code; card.dataset.name = name;
         card.innerHTML = `
             <div class="item-header">
-                <div class="item-info"><h4>${name}</h4><p>รหัส: ${code}</p><div class="unit-badge"><span class="unit-label">หน่วย:</span><input type="text" class="inline-unit item-unit" value="${unit || '-'}"></div></div>
+                <div class="item-info"><h4>${name}</h4><p style="font-size:0.7rem;">บาร์โค้ด: ${code}</p></div>
                 <button class="btn-delete-item" onclick="this.closest('.item-card').remove()">×</button>
             </div>
-            <div class="lot-container"><div class="lots-list"></div><button class="btn-add-lot" onclick="addLotRow(this)">+ เพิ่มล็อตวันหมดอายุ</button></div>
+            <div class="lot-container">
+                <div class="lots-list"></div>
+                <button class="btn-primary" style="width:100%;font-size:0.75rem;padding:8px;background:#F1F5F9;color:#2563EB;border:1px dashed #CBD5E1;" 
+                        onclick="addLotRow(this, '', '${defaultUnit}')">+ เพิ่มหน่วยอื่น / ล็อตอื่น</button>
+            </div>
         `;
         list.insertBefore(card, list.firstChild);
-        if(lots.length > 0) lots.forEach(l => addLotRow(card.querySelector('.btn-add-lot'), l.qty, l.exp));
-        else addLotRow(card.querySelector('.btn-add-lot'));
+        const listDiv = card.querySelector('.lots-list');
+        if(lots.length > 0) lots.forEach(l => addLotRow(card.querySelector('.btn-primary'), l.qty, l.unit, l.exp));
+        else addLotRow(card.querySelector('.btn-primary'), "", defaultUnit);
     }
 
-    function addLotRow(btn, qty = "", exp = "") {
+    // 🟢 ฟังก์ชันเพิ่มแถว และผูกกับ list="unitOptions"
+    function addLotRow(btn, qty = "", unit = "", exp = "") {
         const row = document.createElement('div');
         row.className = 'lot-row';
-        row.innerHTML = `<input type="number" class="lot-input-qty" placeholder="จำนวน" value="${qty}"><input type="text" class="lot-input-date" placeholder="ว/ด/ป หมดอายุ" value="${exp}"><button onclick="this.parentElement.remove()" style="color:red; background:none; border:none; font-size:1.2rem; cursor:pointer;">×</button>`;
+        row.innerHTML = `
+            <input type="number" class="input-qty" placeholder="0" value="${qty}">
+            <input type="text" class="input-unit" placeholder="หน่วย" value="${unit}" list="unitOptions">
+            <input type="text" class="input-date" placeholder="ว/ด/ป หมดอายุ" value="${exp}">
+            <button onclick="this.parentElement.remove()" style="color:red;background:none;border:none;font-size:1.2rem;cursor:pointer;">×</button>
+        `;
         btn.previousElementSibling.appendChild(row);
     }
 
     function saveNotebook() {
         const t = document.getElementById('topicName').value;
-        if(!t) return alert("กรุณาตั้งชื่อหัวข้อก่อนบันทึก!");
+        if(!t) return alert("กรุณาตั้งชื่อหัวข้อ!");
         const items = Array.from(document.querySelectorAll('.item-card')).map(c => ({
-            code: c.dataset.code, name: c.dataset.name, unit: c.querySelector('.item-unit').value,
-            lots: Array.from(c.querySelectorAll('.lot-row')).map(r => ({ qty: r.querySelector('.lot-input-qty').value, exp: r.querySelector('.lot-input-date').value }))
+            code: c.dataset.code, name: c.dataset.name,
+            lots: Array.from(c.querySelectorAll('.lot-row')).map(r => ({ 
+                qty: r.querySelector('.input-qty').value, 
+                unit: r.querySelector('.input-unit').value, 
+                exp: r.querySelector('.input-date').value 
+            }))
         }));
         let s = JSON.parse(localStorage.getItem('myStockNotebooks')) || {};
         s[t] = items;
@@ -272,7 +311,7 @@
         const data = JSON.parse(localStorage.getItem('myStockNotebooks'))[t];
         document.getElementById('topicName').value = t;
         document.getElementById('customList').innerHTML = '';
-        data.reverse().forEach(i => renderItem(i.code, i.name, i.unit, i.lots));
+        data.reverse().forEach(i => renderItem(i.code, i.name, "", i.lots));
     }
 
     function updateSavedFilesDropdown() {
@@ -286,13 +325,16 @@
         const t = document.getElementById('topicName').value || "รายงานสต็อก";
         const items = Array.from(document.querySelectorAll('.item-card'));
         if(items.length === 0) return false;
-        let h = `<h2>📋 ${t}</h2><p>วันที่: ${new Date().toLocaleString('th-TH')}</p><table><thead><tr><th>ลำดับ</th><th>ชื่อสินค้า</th><th>จำนวน</th><th>หน่วย</th><th>หมดอายุ</th></tr></thead><tbody>`;
+        let h = `<h2>📋 ${t}</h2><div style="text-align:center;font-size:12px;margin-bottom:15px;">วันที่พิมพ์: ${new Date().toLocaleString('th-TH')}</div>
+                 <table><thead><tr><th style="width:10%;">ลำดับ</th><th style="width:45%;">ชื่อสินค้า</th><th style="width:15%;">จำนวน</th><th style="width:15%;">หน่วย</th><th style="width:15%;">หมดอายุ</th></tr></thead><tbody>`;
         let idx = 1;
         items.reverse().forEach(c => {
-            const unit = c.querySelector('.item-unit').value;
             const rows = Array.from(c.querySelectorAll('.lot-row'));
             rows.forEach((r, rIdx) => {
-                h += `<tr>${rIdx === 0 ? `<td rowspan="${rows.length}">${idx++}</td><td rowspan="${rows.length}">${c.dataset.name}</td>` : ''}<td>${r.querySelector('.lot-input-qty').value}</td><td>${unit}</td><td style="color:red;">${r.querySelector('.lot-input-date').value}</td></tr>`;
+                h += `<tr>${rIdx === 0 ? `<td rowspan="${rows.length}">${idx++}</td><td rowspan="${rows.length}" style="text-align:left;">${c.dataset.name}</td>` : ''}
+                      <td style="font-weight:bold;">${r.querySelector('.input-qty').value}</td>
+                      <td>${r.querySelector('.input-unit').value}</td>
+                      <td style="color:red; font-size:12px;">${r.querySelector('.input-date').value}</td></tr>`;
             });
         });
         h += "</tbody></table>";
@@ -301,16 +343,6 @@
     }
 
     function generatePDF() { if(prepareReport()) window.print(); }
-    async function shareToLine() {
-        if(!prepareReport()) return;
-        const b = document.querySelector('.btn-line'); b.innerText = "⏳ รอครู่...";
-        const canv = await html2canvas(document.getElementById('captureArea'), {scale:2, backgroundColor: "#ffffff"});
-        canv.toBlob(blob => {
-            const f = new File([blob], "stock.png", {type:"image/png"});
-            if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f]}).then(() => b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>");
-            else { const l = document.createElement('a'); l.download = 'stock.png'; l.href = canv.toDataURL(); l.click(); b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>"; }
-        });
-    }
 </script>
 </body>
 </html>
