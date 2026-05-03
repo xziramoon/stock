@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Smart Stock Notebook (Final Edition)</title>
+    <title>Smart Stock Notebook (Confirm Scan)</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
@@ -29,7 +29,6 @@
         .btn { padding: 12px; border: none; border-radius: 12px; font-family: 'Prompt'; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-secondary { background: #E2E8F0; color: var(--text-main); }
-        .btn-success { background: #10B981; color: white; }
         .btn-line { background: #06C755; color: white; }
         .btn-camera { background: #F59E0B; color: white; font-size: 1.4rem; padding: 0 15px; }
         
@@ -40,40 +39,38 @@
         .item-card { padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: #FFF; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
         .item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
         .item-info h4 { margin: 0; font-size: 0.95rem; color: #1E293B; }
-        .item-info p { margin: 2px 0 0 0; font-size: 0.75rem; color: #64748B; }
         
-        /* แถบหน่วยนับที่ชัดเจน */
-        .unit-badge { display: inline-flex; align-items: center; background-color: var(--accent-unit); border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 8px; margin-top: 6px; }
-        .unit-label { font-size: 0.7rem; font-weight: 700; color: #92400E; margin-right: 4px; }
+        .unit-badge { display: inline-flex; align-items: center; background-color: var(--accent-unit); border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 8px; margin-top: 4px; }
         .inline-unit { border: none; background: transparent; font-family: 'Prompt'; font-size: 0.85rem; font-weight: 700; color: #451A03; width: 60px; outline: none; }
 
         .btn-delete-item { background: #FEE2E2; color: #EF4444; width: 32px; height: 32px; border-radius: 8px; border:none; cursor:pointer; }
 
-        /* ระบบแยกจำนวนตามวันหมดอายุ */
-        .lot-container { margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 10px; }
+        /* ล็อตจำนวน */
         .lot-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
         .lot-input-qty { width: 70px; padding: 10px 5px; border: 1.5px solid var(--border); border-radius: 8px; font-weight: 600; text-align: center; font-family: 'Prompt'; }
         .lot-input-date { flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: 'Prompt'; font-size: 0.9rem; }
         .btn-add-lot { width: 100%; padding: 8px; background: #F1F5F9; border: 1px dashed var(--border); border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; color: var(--primary); }
-        .btn-remove-lot { color: #EF4444; background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 0 5px; }
+
+        /* 🟢 สไตล์กล่องยืนยันการสแกน (Modal) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; text-align: center; }
+        .modal-content h3 { margin-top: 0; color: var(--primary); }
+        .modal-info { background: #F8FAFC; padding: 15px; border-radius: 12px; margin: 15px 0; text-align: left; border: 1px solid var(--border); }
+        .modal-info p { margin: 5px 0; font-size: 0.9rem; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-btns button { flex: 1; padding: 14px; font-size: 1rem; border-radius: 12px; border: none; font-family: 'Prompt'; font-weight: 600; cursor: pointer; }
 
         .bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 12px 16px; box-shadow: 0 -4px 15px rgba(0,0,0,0.08); display: flex; justify-content: center; z-index: 100; box-sizing: border-box; }
         .bottom-bar-inner { display: flex; gap: 8px; width: 100%; max-width: 448px; }
         .bottom-bar .btn { flex: 1; font-size: 0.85rem; flex-direction: column; padding: 10px 5px; }
 
-        /* 🟢 พื้นที่รายงานสำหรับ PDF/ภาพ - ปรับให้คลีนแนวตั้ง และไม่มีบาร์โค้ด */
         #captureArea { position: absolute; top: -9999px; width: 600px; background: white; padding: 20px; font-family: 'Prompt'; color: black; }
-        #captureArea h2 { text-align: center; margin-bottom: 5px; font-size: 22px; }
-        #captureArea .report-meta { text-align: center; font-size: 13px; color: #444; margin-bottom: 15px; }
-        #captureArea table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        #captureArea th, #captureArea td { border: 1px solid #000; padding: 8px; font-size: 15px; word-wrap: break-word; vertical-align: middle; }
-        #captureArea th { background-color: #F2F2F2; font-weight: bold; }
+        #captureArea table { width: 100%; border-collapse: collapse; }
+        #captureArea th, #captureArea td { border: 1px solid #000; padding: 8px; font-size: 15px; }
 
         @media print {
-            @page { size: portrait; margin: 1cm; }
-            body { background: white; padding: 0; margin: 0; }
             .container, .bottom-bar { display: none !important; }
-            #captureArea { position: static !important; display: block !important; width: 100% !important; padding: 0 !important; }
+            #captureArea { position: static !important; display: block !important; width: 100% !important; }
         }
     </style>
 </head>
@@ -91,7 +88,7 @@
     
     <div class="card">
         <div class="section-title">📝 งานเช็คสต็อก</div>
-        <input type="text" id="topicName" class="form-control" placeholder="ชื่อหัวข้อ เช่น เช็คบริษัท..." style="font-weight: 600;">
+        <input type="text" id="topicName" class="form-control" placeholder="ตั้งชื่อหัวข้อ..." style="font-weight: 600;">
         
         <div class="flex-row">
             <input type="text" id="searchInput" class="form-control" style="margin:0;" placeholder="สแกน หรือ พิมพ์ชื่อ..." onkeypress="handleEnter(event)" list="productSuggestions" oninput="updateSuggestions()">
@@ -105,13 +102,27 @@
     </div>
 </div>
 
+<!-- 🟢 กล่องยืนยันการสแกน (Confirm Modal) -->
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 id="modalTitle">🔍 ยืนยันสินค้า</h3>
+        <div class="modal-info" id="modalInfo">
+            <!-- ข้อมูลสินค้าจะโผล่ที่นี่ -->
+        </div>
+        <div class="modal-btns">
+            <button onclick="cancelScan()" style="background: #E2E8F0; color: #334155;">ยกเลิก</button>
+            <button id="btnConfirmAdd" onclick="confirmAndAdd()" style="background: #2563EB; color: white;">ตกลง (เพิ่มรายการ)</button>
+        </div>
+    </div>
+</div>
+
 <div id="captureArea"></div>
 
 <div class="bottom-bar">
     <div class="bottom-bar-inner">
         <button class="btn" onclick="saveNotebook()" style="background: #0F172A; color: white;"><span>💾</span><span>บันทึก</span></button>
         <button class="btn btn-line" onclick="shareToLine()"><span>📸</span><span>แชร์รูป LINE</span></button>
-        <button class="btn btn-success" onclick="generatePDF()"><span>🖨️</span><span>พิมพ์ PDF</span></button>
+        <button class="btn btn-primary" onclick="generatePDF()" style="background: #10B981;"><span>🖨️</span><span>พิมพ์ PDF</span></button>
     </div>
 </div>
 
@@ -119,6 +130,7 @@
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4X0f-S8kLGaMyUMGCMca32GV51s4pKYdJxlB3pnz6_0MA26U1ucZ_zVHv_GoA0ie3zVex3IUS39az/pub?gid=898861249&single=true&output=csv"; 
     let masterData = [];
     let html5QrcodeScanner = null; 
+    let pendingItem = null; // ตัวแปรเก็บข้อมูลสินค้าที่รอการยืนยัน
 
     window.onload = async () => { updateSavedFilesDropdown(); await syncDataFast(); };
 
@@ -144,33 +156,76 @@
 
     function toggleScanner() {
         const c = document.getElementById('reader-container');
-        if (c.style.display === 'block') { c.style.display = 'none'; if (html5QrcodeScanner) html5QrcodeScanner.clear(); }
-        else { c.style.display = 'block'; 
+        if (c.style.display === 'block') { stopScanner(); }
+        else { 
+            c.style.display = 'block'; 
             html5QrcodeScanner = new Html5QrcodeScanner("reader", { 
-                fps: 5, 
-                qrbox: {width: 250, height: 120},
+                fps: 5, qrbox: {width: 250, height: 120},
                 formatsToSupport: [ Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8, Html5QrcodeSupportedFormats.CODE_128 ]
             }); 
             html5QrcodeScanner.render(onScanSuccess, () => {}); 
         }
     }
 
+    function stopScanner() {
+        document.getElementById('reader-container').style.display = 'none';
+        if (html5QrcodeScanner) { html5QrcodeScanner.clear(); html5QrcodeScanner = null; }
+    }
+
+    // 🟢 ฟังก์ชันเมื่อสแกนติด
     function onScanSuccess(t) { 
         if(navigator.vibrate) navigator.vibrate(100);
-        processInput(t.trim(), true); 
+        
+        // 1. หยุดกล้องทันทีเพื่อไม่ให้สแกนรัว
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.pause(true); 
+        }
+        
+        // 2. ค้นหาและเตรียมข้อมูลเพื่อรอการยืนยัน
+        prepareConfirm(t.trim());
     }
-    
-    function handleEnter(e) { if (e.key === 'Enter') searchAndAddManual(); }
-    function searchAndAddManual() { processInput(document.getElementById('searchInput').value.trim(), false); }
 
-    function processInput(val, scan) {
+    function prepareConfirm(val) {
+        let f = masterData.find(i => i.code === val) || masterData.find(i => i.name.toLowerCase().includes(val.toLowerCase()));
+        
+        const modal = document.getElementById('confirmModal');
+        const info = document.getElementById('modalInfo');
+        
+        if(f) {
+            pendingItem = { code: f.code, name: f.name, unit: f.unit };
+            info.innerHTML = `<p><b>ชื่อ:</b> ${f.name}</p><p><b>รหัส:</b> ${f.code}</p><p><b>หน่วย:</b> ${f.unit}</p>`;
+            document.getElementById('btnConfirmAdd').style.display = 'block';
+        } else {
+            pendingItem = null;
+            info.innerHTML = `<p style="color:red; text-align:center;">⚠️ ไม่พบข้อมูลรหัส: <b>${val}</b> ในระบบ</p>`;
+            document.getElementById('btnConfirmAdd').style.display = 'none';
+        }
+        
+        modal.style.display = 'flex';
+    }
+
+    // 🟢 ปุ่มยกเลิก: ปิด Modal แล้วเปิดกล้องต่อ
+    function cancelScan() {
+        document.getElementById('confirmModal').style.display = 'none';
+        if (html5QrcodeScanner) html5QrcodeScanner.resume();
+    }
+
+    // 🟢 ปุ่มยืนยัน: เพิ่มรายการเข้าตะกร้า แล้วเปิดกล้องต่อ
+    function confirmAndAdd() {
+        if(pendingItem) {
+            renderItem(pendingItem.code, pendingItem.name, pendingItem.unit, []);
+        }
+        document.getElementById('confirmModal').style.display = 'none';
+        if (html5QrcodeScanner) html5QrcodeScanner.resume();
+    }
+
+    function handleEnter(e) { if (e.key === 'Enter') searchAndAddManual(); }
+    function searchAndAddManual() {
+        const val = document.getElementById('searchInput').value.trim();
         if(!val) return;
         let f = masterData.find(i => i.code === val) || masterData.find(i => i.name.toLowerCase().includes(val.toLowerCase()));
         if(f) renderItem(f.code, f.name, f.unit, []);
-        else { 
-            if(scan) alert("ไม่พบข้อมูลสินค้ารหัส: " + val); 
-            else renderItem(val, "สินค้าพิมพ์เอง: " + val, "ชิ้น", []); 
-        }
+        else renderItem(val, "สินค้าพิมพ์เอง: " + val, "ชิ้น", []);
         document.getElementById('searchInput').value = '';
     }
 
@@ -194,7 +249,7 @@
     function addLotRow(btn, qty = "", exp = "") {
         const row = document.createElement('div');
         row.className = 'lot-row';
-        row.innerHTML = `<input type="number" class="lot-input-qty" placeholder="จำนวน" value="${qty}"><input type="text" class="lot-input-date" placeholder="ว/ด/ป หมดอายุ" value="${exp}"><button class="btn-remove-lot" onclick="this.parentElement.remove()">×</button>`;
+        row.innerHTML = `<input type="number" class="lot-input-qty" placeholder="จำนวน" value="${qty}"><input type="text" class="lot-input-date" placeholder="ว/ด/ป หมดอายุ" value="${exp}"><button onclick="this.parentElement.remove()" style="color:red; background:none; border:none; font-size:1.2rem; cursor:pointer;">×</button>`;
         btn.previousElementSibling.appendChild(row);
     }
 
@@ -225,33 +280,19 @@
         document.getElementById('savedFilesList').innerHTML = '<option value="">-- งานที่เซฟไว้ --</option>' + Object.keys(s).map(k => `<option value="${k}">${k}</option>`).join('');
     }
 
-    function clearCurrent() { if(confirm("ล้างหน้าจอเพื่อเริ่มงานใหม่?")) { document.getElementById('customList').innerHTML = ''; document.getElementById('topicName').value = ''; } }
+    function clearCurrent() { if(confirm("ล้างหน้าจอ?")) { document.getElementById('customList').innerHTML = ''; document.getElementById('topicName').value = ''; } }
 
     function prepareReport() {
-        const t = document.getElementById('topicName').value || "รายงานตรวจสต็อก";
+        const t = document.getElementById('topicName').value || "รายงานสต็อก";
         const items = Array.from(document.querySelectorAll('.item-card'));
         if(items.length === 0) return false;
-
-        let h = `<h2>📋 ${t}</h2><div class="report-meta">วันที่พิมพ์: ${new Date().toLocaleString('th-TH')}</div><table><thead><tr>
-                 <th style="width: 10%;">ลำดับ</th>
-                 <th style="width: 50%;">ชื่อสินค้า</th>
-                 <th style="width: 15%;">จำนวน</th>
-                 <th style="width: 10%;">หน่วย</th>
-                 <th style="width: 15%;">หมดอายุ</th>
-                 </tr></thead><tbody>`;
-        
+        let h = `<h2>📋 ${t}</h2><p>วันที่: ${new Date().toLocaleString('th-TH')}</p><table><thead><tr><th>ลำดับ</th><th>ชื่อสินค้า</th><th>จำนวน</th><th>หน่วย</th><th>หมดอายุ</th></tr></thead><tbody>`;
         let idx = 1;
         items.reverse().forEach(c => {
-            const name = c.dataset.name;
             const unit = c.querySelector('.item-unit').value;
             const rows = Array.from(c.querySelectorAll('.lot-row'));
             rows.forEach((r, rIdx) => {
-                h += `<tr>
-                    ${rIdx === 0 ? `<td rowspan="${rows.length}" style="text-align:center;">${idx++}</td><td rowspan="${rows.length}">${name}</td>` : ''}
-                    <td style="font-weight:bold; text-align:center;">${r.querySelector('.lot-input-qty').value}</td>
-                    <td style="text-align:center;">${unit}</td>
-                    <td style="color:red; text-align:center;">${r.querySelector('.lot-input-date').value}</td>
-                </tr>`;
+                h += `<tr>${rIdx === 0 ? `<td rowspan="${rows.length}">${idx++}</td><td rowspan="${rows.length}">${c.dataset.name}</td>` : ''}<td>${r.querySelector('.lot-input-qty').value}</td><td>${unit}</td><td style="color:red;">${r.querySelector('.lot-input-date').value}</td></tr>`;
             });
         });
         h += "</tbody></table>";
@@ -262,16 +303,12 @@
     function generatePDF() { if(prepareReport()) window.print(); }
     async function shareToLine() {
         if(!prepareReport()) return;
-        const b = document.querySelector('.btn-line'); b.innerText = "⏳ เตรียมรูป...";
+        const b = document.querySelector('.btn-line'); b.innerText = "⏳ รอครู่...";
         const canv = await html2canvas(document.getElementById('captureArea'), {scale:2, backgroundColor: "#ffffff"});
         canv.toBlob(blob => {
-            const f = new File([blob], "stock_report.png", {type:"image/png"});
-            if(navigator.canShare && navigator.canShare({files:[f]})) {
-                navigator.share({files:[f]}).then(() => b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>");
-            } else {
-                const l = document.createElement('a'); l.download = 'stock_report.png'; l.href = canv.toDataURL(); l.click();
-                b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>";
-            }
+            const f = new File([blob], "stock.png", {type:"image/png"});
+            if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f]}).then(() => b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>");
+            else { const l = document.createElement('a'); l.download = 'stock.png'; l.href = canv.toDataURL(); l.click(); b.innerHTML = "<span>📸</span><span>แชร์รูป LINE</span>"; }
         });
     }
 </script>
