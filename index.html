@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Stock Notebook</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- 🟢 Library สำหรับโหลดข้อมูล CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- 🟢 Library สำหรับระบบเปิดกล้องสแกนบาร์โค้ด -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text-main: #0F172A;
+            --border: #CBD5E1;
+        }
+        body { font-family: 'Prompt', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 16px; padding-bottom: 100px; }
+        .container { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+        
+        .card { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .section-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed var(--border); padding-bottom: 8px; color: var(--primary); }
+        
+        .form-control { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-family: 'Prompt'; font-size: 1rem; box-sizing: border-box; background: #FFF; }
+        .form-control:focus { outline: none; border-color: var(--primary); }
+        
+        .flex-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .btn { padding: 12px 16px; border: none; border-radius: 8px; font-family: 'Prompt'; font-weight: 500; cursor: pointer; transition: 0.2s; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px;}
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #E2E8F0; color: var(--text-main); }
+        .btn-success { background: #10B981; color: white; }
+        .btn-camera { background: #F59E0B; color: white; font-size: 1.2rem; padding: 10px 14px; } /* ปุ่มกล้อง */
+        
+        /* กรอบกล้องสแกน */
+        #reader-container { display: none; margin-bottom: 16px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); }
+        #reader { width: 100%; }
+
+        /* รายการสินค้า */
+        .item-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+        .item-card { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: #F8FAFC; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .item-info { flex: 1; padding-right: 8px; }
+        .item-info h4 { margin: 0 0 4px 0; font-size: 0.95rem; color: #1E293B; }
+        .item-info p { margin: 0; font-size: 0.8rem; color: #64748B; }
+        .btn-delete { background: #FEE2E2; border: none; color: #EF4444; font-size: 1.2rem; cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        
+        /* กล่องกรอกจำนวนและหน่วย */
+        .input-grid { display: flex; gap: 12px; }
+        .input-group { flex: 1; display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.75rem; color: #64748B; margin-bottom: 4px; font-weight: 600; }
+        .data-input { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-weight: 600; font-size: 1rem; font-family: 'Prompt'; box-sizing: border-box; text-align: center; }
+        .data-input:focus { outline: none; border-color: var(--primary); }
+
+        .status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: #F59E0B; margin-right: 6px; }
+        
+        /* แถบปุ่มด้านล่าง */
+        .bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); padding: 16px; box-shadow: 0 -4px 15px rgba(0,0,0,0.1); display: flex; justify-content: center; z-index: 100; box-sizing: border-box; }
+        .bottom-bar-inner { display: flex; gap: 12px; width: 100%; max-width: 448px; }
+        .bottom-bar .btn { flex: 1; padding: 14px; font-size: 1.05rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        #printArea { display: none; }
+
+        @media print {
+            body { background: white; padding: 0; margin: 0; color: black; }
+            .container, .bottom-bar { display: none !important; }
+            
+            #printArea { display: block !important; width: 100%; }
+            #printArea h2 { margin: 0 0 5px 0; font-size: 20px; text-align: center; }
+            #printArea .print-date { font-size: 12px; color: #555; text-align: center; margin-bottom: 15px; }
+            
+            #printArea table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+            #printArea th, #printArea td { border: 1px solid #000; padding: 8px; font-size: 14px; }
+            #printArea th { background-color: #f0f0f0; text-align: center; font-weight: bold; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 📂 ระบบเซฟ/โหลด -->
+    <div class="card" style="background-color: #EFF6FF; border-color: #BFDBFE;">
+        <div class="section-title" style="color: #1E3A8A; border-bottom-color: #93C5FD;">
+            <span>📂 สมุดจดที่บันทึกไว้</span>
+            <div style="font-size: 0.75rem; font-weight: 400; color: #475569;">
+                <span class="status-dot" id="dbIndicator"></span><span id="dbStatusText">กำลังเชื่อมต่อ...</span>
+            </div>
+        </div>
+        <div class="flex-row" style="margin-bottom: 0;">
+            <select id="savedFilesList" class="form-control" style="padding: 10px;">
+                <option value="">-- เลือกงานเก่ามาทำต่อ --</option>
+            </select>
+            <button class="btn btn-primary" onclick="loadNotebook()">โหลด</button>
+            <button class="btn btn-secondary" onclick="clearCurrent()">ล้าง</button>
+        </div>
+    </div>
+    
+    <!-- 📝 พื้นที่ทำงาน -->
+    <div class="card">
+        <div class="section-title">📝 หน้าสมุดจดปัจจุบัน</div>
+        
+        <label style="font-size: 0.85rem; font-weight: 600; color: #64748B; margin-bottom: 4px; display: block;">หัวข้อการตรวจนับ</label>
+        <input type="text" id="topicName" class="form-control" placeholder="ตั้งชื่องาน..." style="margin-bottom: 16px; font-weight: bold;">
+        
+        <label style="font-size: 0.85rem; font-weight: 600; color: #64748B; margin-bottom: 4px; display: block;">สแกนกล้อง หรือ พิมพ์ค้นหา</label>
+        <div class="flex-row" style="margin-bottom: 8px;">
+            <!-- ช่องค้นหา -->
+            <input type="text" id="searchInput" class="form-control" placeholder="สแกน หรือ พิมพ์ชื่อ..." onkeypress="handleEnter(event)" list="productSuggestions" oninput="updateSuggestions()">
+            <datalist id="productSuggestions"></datalist>
+            
+            <!-- ปุ่มสแกนกล้อง -->
+            <button class="btn btn-camera" onclick="toggleScanner()" id="btnScanner">📷</button>
+            
+            <!-- ปุ่มเพิ่ม -->
+            <button class="btn btn-primary" onclick="searchAndAdd()">เพิ่ม</button>
+        </div>
+
+        <!-- 🟢 พื้นที่แสดงกล้อง (ซ่อนไว้ปกติ) -->
+        <div id="reader-container">
+            <div id="reader"></div>
+            <button class="btn btn-secondary" style="width: 100%; border-radius: 0 0 12px 12px;" onclick="toggleScanner()">ปิดกล้อง</button>
+        </div>
+
+        <div class="item-list" id="customList"></div>
+    </div>
+
+</div>
+
+<!-- 🖨️ พื้นที่ตาราง PDF -->
+<div id="printArea"></div>
+
+<!-- 💾 แถบปุ่มด้านล่าง -->
+<div class="bottom-bar">
+    <div class="bottom-bar-inner">
+        <button class="btn btn-primary" onclick="saveNotebook()" style="background: #0F172A;">💾 บันทึกเก็บไว้</button>
+        <button class="btn btn-success" onclick="generatePDF()">🖨️ สร้าง PDF</button>
+    </div>
+</div>
+
+<script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR4X0f-S8kLGaMyUMGCMca32GV51s4pKYdJxlB3pnz6_0MA26U1ucZ_zVHv_GoA0ie3zVex3IUS39az/pub?gid=898861249&single=true&output=csv"; 
+    
+    let masterData = [];
+    let html5QrcodeScanner = null; // ตัวแปรสำหรับกล้อง
+
+    window.onload = async function() {
+        updateSavedFilesDropdown();
+        loadLocalMasterData();
+        await syncDataFast(); 
+    };
+
+    function loadLocalMasterData() {
+        const storedData = localStorage.getItem('localMasterDB');
+        if(storedData) {
+            masterData = JSON.parse(storedData);
+            updateStatusUI(true, `ฐานข้อมูลพร้อม (${masterData.length} รายการ)`);
+        }
+    }
+
+    function syncDataFast() {
+        return new Promise((resolve) => {
+            Papa.parse(SHEET_CSV_URL, {
+                download: true,
+                header: true, 
+                skipEmptyLines: true,
+                complete: function(results) {
+                    const newDb = [];
+                    results.data.forEach(row => {
+                        const code = row["รหัสบาร์โค้ด"];
+                        const name = row["ชื่อสินค้า"];
+                        const unit = row["หน่วย"];
+                        
+                        if(code && name) {
+                            newDb.push({
+                                code: code.trim(),
+                                name: name.trim(),
+                                unit: unit ? unit.trim() : ""
+                            });
+                        }
+                    });
+
+                    if(newDb.length > 0) {
+                        masterData = newDb;
+                        localStorage.setItem('localMasterDB', JSON.stringify(masterData));
+                        updateStatusUI(true, `อัปเดตล่าสุด (${masterData.length} รายการ)`);
+                    }
+                    resolve();
+                },
+                error: function() {
+                    if(masterData.length > 0) updateStatusUI(false, `ใช้งานออฟไลน์`);
+                    else updateStatusUI(false, `ดึงข้อมูลล้มเหลว`);
+                    resolve();
+                }
+            });
+        });
+    }
+
+    function updateStatusUI(isSuccess, text) {
+        document.getElementById('dbStatusText').innerText = text;
+        document.getElementById('dbIndicator').style.backgroundColor = isSuccess ? '#10B981' : '#EF4444';
+    }
+
+    function updateSuggestions() {
+        const input = document.getElementById('searchInput').value.trim().toLowerCase();
+        const dataList = document.getElementById('productSuggestions');
+        dataList.innerHTML = '';
+        if(input.length < 2) return; 
+
+        const matches = masterData.filter(item => 
+            item.code.includes(input) || item.name.toLowerCase().includes(input)
+        ).slice(0, 15); 
+
+        matches.forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.code; 
+            option.text = `[${item.unit}] ${item.name}`; 
+            dataList.appendChild(option);
+        });
+    }
+
+    // ------------------------------------------------
+    // 📷 ระบบกล้องสแกนบาร์โค้ด
+    // ------------------------------------------------
+    function toggleScanner() {
+        const container = document.getElementById('reader-container');
+        const btnScanner = document.getElementById('btnScanner');
+
+        if (container.style.display === 'block') {
+            // ปิดกล้อง
+            container.style.display = 'none';
+            btnScanner.style.background = '#F59E0B'; // กลับเป็นสีส้ม
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear();
+                html5QrcodeScanner = null;
+            }
+        } else {
+            // เปิดกล้อง
+            container.style.display = 'block';
+            btnScanner.style.background = '#EF4444'; // เปลี่ยนปุ่มเป็นสีแดงบอกว่ากล้องเปิดอยู่
+            
+            html5QrcodeScanner = new Html5QrcodeScanner(
+                "reader", { fps: 10, qrbox: {width: 250, height: 150} }, false);
+            
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        }
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // เมื่อกล้องอ่านบาร์โค้ดได้
+        if(navigator.vibrate) navigator.vibrate(150); // สั่นเตือน
+        
+        document.getElementById('searchInput').value = decodedText;
+        searchAndAdd(); // ดึงลงลิสต์ทันที
+    }
+
+    function onScanFailure(error) {
+        // ไม่ต้องทำอะไร ปล่อยให้มันพยายามอ่านต่อไปเรื่อยๆ
+    }
+
+    // ------------------------------------------------
+
+    function handleEnter(e) { if (e.key === 'Enter') searchAndAdd(); }
+
+    function searchAndAdd() {
+        const input = document.getElementById('searchInput').value.trim();
+        if(!input) return;
+
+        const searchTxt = input.toLowerCase();
+        let foundItem = masterData.find(item => item.code === input);
+        if(!foundItem) foundItem = masterData.find(item => item.name.toLowerCase().includes(searchTxt));
+
+        if(foundItem) {
+            renderItem(foundItem.code, foundItem.name, foundItem.unit, "");
+        } else {
+            renderItem(input, "สินค้าพิมพ์เอง: " + input, "", "");
+        }
+        
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchInput').focus();
+    }
+
+    function renderItem(code, name, unit, qtyValue) {
+        const listContainer = document.getElementById('customList');
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'item-card';
+        
+        itemDiv.innerHTML = `
+            <div class="item-header">
+                <div class="item-info">
+                    <h4>${name}</h4>
+                    <p>รหัส: ${code}</p>
+                </div>
+                <button class="btn-delete" onclick="this.closest('.item-card').remove()">×</button>
+            </div>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>จำนวน</label>
+                    <input type="number" class="data-input item-qty" placeholder="ระบุเลข" value="${qtyValue}">
+                </div>
+                <div class="input-group">
+                    <label>หน่วยนับ</label>
+                    <input type="text" class="data-input item-unit" placeholder="พิมพ์หน่วย" value="${unit}">
+                </div>
+            </div>
+        `;
+        
+        itemDiv.dataset.code = code; 
+        itemDiv.dataset.name = name; 
+        listContainer.insertBefore(itemDiv, listContainer.firstChild);
+    }
+
+    // ------------------------------------------------
+    // 💾 ระบบเซฟ / โหลด
+    // ------------------------------------------------
+    function saveNotebook() {
+        const topic = document.getElementById('topicName').value.trim();
+        if(!topic) { alert("กรุณาตั้งหัวข้อการตรวจนับก่อนบันทึกครับ!"); return; }
+
+        const items = [];
+        document.querySelectorAll('.item-card').forEach(card => {
+            items.push({ 
+                code: card.dataset.code, 
+                name: card.dataset.name, 
+                unit: card.querySelector('.item-unit').value, 
+                qty: card.querySelector('.item-qty').value 
+            });
+        });
+
+        let allNotebooks = JSON.parse(localStorage.getItem('myStockNotebooks')) || {};
+        allNotebooks[topic] = items;
+        localStorage.setItem('myStockNotebooks', JSON.stringify(allNotebooks));
+        
+        alert("บันทึกข้อมูล '" + topic + "' ลงในเครื่องเรียบร้อย!");
+        updateSavedFilesDropdown();
+        document.getElementById('savedFilesList').value = topic;
+    }
+
+    function updateSavedFilesDropdown() {
+        const dropdown = document.getElementById('savedFilesList');
+        dropdown.innerHTML = '<option value="">-- เลือกงานเก่ามาทำต่อ --</option>';
+        let allNotebooks = JSON.parse(localStorage.getItem('myStockNotebooks')) || {};
+        for(let topic in allNotebooks) {
+            const option = document.createElement('option');
+            option.value = topic; option.innerText = topic; dropdown.appendChild(option);
+        }
+    }
+
+    function loadNotebook() {
+        const selectedTopic = document.getElementById('savedFilesList').value;
+        if(!selectedTopic) { alert("กรุณาเลือกงานจากช่องด้านบนก่อนครับ"); return; }
+        
+        let allNotebooks = JSON.parse(localStorage.getItem('myStockNotebooks')) || {};
+        const items = allNotebooks[selectedTopic];
+        if(items) {
+            document.getElementById('topicName').value = selectedTopic;
+            document.getElementById('customList').innerHTML = '';
+            items.reverse().forEach(item => renderItem(item.code, item.name, item.unit, item.qty));
+        }
+    }
+
+    function clearCurrent() {
+        document.getElementById('topicName').value = '';
+        document.getElementById('customList').innerHTML = '';
+        document.getElementById('savedFilesList').value = '';
+        document.getElementById('searchInput').focus();
+    }
+
+    // ------------------------------------------------
+    // 🖨️ ระบบสร้าง PDF แบบตาราง 
+    // ------------------------------------------------
+    function generatePDF() {
+        const topic = document.getElementById('topicName').value.trim() || 'รายงานตรวจนับสต็อก';
+        const cards = document.querySelectorAll('.item-card');
+        
+        if(cards.length === 0) {
+            alert('ยังไม่มีรายการสินค้าให้ทำรายงานครับ กรุณาเพิ่มสินค้าก่อน');
+            return;
+        }
+
+        let tableHTML = `
+            <h2>📋 ${topic}</h2>
+            <div class="print-date">เวลาที่พิมพ์/สรุปยอด: ${new Date().toLocaleString('th-TH')}</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">ลำดับ</th>
+                        <th style="width: 25%;">บาร์โค้ด</th>
+                        <th style="width: 35%;">ชื่อสินค้า</th>
+                        <th style="width: 15%;">จำนวน</th>
+                        <th style="width: 15%;">หน่วย</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        let i = 1;
+        Array.from(cards).reverse().forEach(card => {
+            const code = card.dataset.code;
+            const name = card.dataset.name;
+            const qty = card.querySelector('.item-qty').value || '-';
+            const unit = card.querySelector('.item-unit').value || '-';
+            
+            tableHTML += `
+                <tr>
+                    <td style="text-align: center;">${i++}</td>
+                    <td style="text-align: center;">${code}</td>
+                    <td>${name}</td>
+                    <td style="text-align: center; font-weight: bold;">${qty}</td>
+                    <td style="text-align: center;">${unit}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `</tbody></table>`;
+        document.getElementById('printArea').innerHTML = tableHTML;
+        window.print(); 
+    }
+</script>
+</body>
+</html>
